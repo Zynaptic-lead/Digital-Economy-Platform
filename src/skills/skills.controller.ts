@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Body, Param, Delete } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Param, Patch, Delete, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { SkillsService } from './skills.service';
 import { CreateSkillProfileDto } from './dto/create-skill-profile.dto';
-import { SkillProfile } from './entities/skill-profile.entity';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @ApiTags('skills')
 @Controller('skills')
@@ -10,18 +10,24 @@ export class SkillsController {
   constructor(private readonly skillsService: SkillsService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create skill profile' })
-  @ApiResponse({ status: 201, description: 'Skill profile created', type: SkillProfile })
   create(@Body() createSkillDto: CreateSkillProfileDto) {
     return this.skillsService.create(createSkillDto);
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all skill profiles' })
-  @ApiResponse({ status: 200, description: 'Return all skills', type: [SkillProfile] })
   findAll() {
     return this.skillsService.findAll();
+  }
+
+  // ADD THIS MISSING ROUTE
+  @Get('user/:userId')
+  @ApiOperation({ summary: 'Get skills by user ID' })
+  findByUser(@Param('userId') userId: string) {
+    return this.skillsService.findByUser(parseInt(userId, 10));
   }
 
   @Get('skill/:skillName')
@@ -36,10 +42,31 @@ export class SkillsController {
     return this.skillsService.findByLocation(location);
   }
 
+  @Get('statistics')
+  @ApiOperation({ summary: 'Get skill statistics' })
+  getStatistics() {
+    return this.skillsService.getStatistics();
+  }
+
+  @Get('top/:limit')
+  @ApiOperation({ summary: 'Get top skills' })
+  getTopSkills(@Param('limit') limit: string) {
+    return this.skillsService.getTopSkills(parseInt(limit, 10));
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update skill profile' })
+  update(@Param('id') id: string, @Body() updateData: Partial<CreateSkillProfileDto>) {
+    return this.skillsService.update(parseInt(id, 10), updateData);
+  }
+
   @Delete(':id')
+  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete skill profile' })
   remove(@Param('id') id: string) {
-    return this.skillsService.remove(+id);
+    return this.skillsService.remove(parseInt(id, 10));
   }
 }

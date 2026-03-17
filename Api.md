@@ -1,75 +1,46 @@
-You're right! Let's create proper documentation for the frontend team. The error is happening because of validation. Let me create a comprehensive `API.md` document.
+You're absolutely right! Let me create a **complete, professional README.md** with ALL endpoints and a **detailed AI prompt** for the frontend:
 
 ---
 
-# 📚 **API.md - Complete API Documentation**
+# 📄 **COMPLETE API.md WITH ALL ENDPOINTS**
 
-## **Base URL**
-```
-http://localhost:8000
-```
+```markdown
+# Local Digital Economy Platform API Documentation
 
-## **Authentication**
-Most endpoints require a Bearer token in the Authorization header:
+Base URL: `http://localhost:8000`
+
+## 📋 Project Overview
+
+This API powers a platform connecting **Youth**, **Businesses**, and **Government** at the local level. It enables:
+
+- **Youth** to register skills, find jobs, and apply for government programs
+- **Businesses** to post jobs, find talent, and list in directory
+- **Admin** to manage users, programs, and view statistics
+
+---
+
+## 🔐 Authentication
+
+All protected endpoints require a Bearer token:
+
 ```
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
----
-
-# 🔐 **AUTH ENDPOINTS**
-
-## **1. Register User**
-**Endpoint:** `POST /users`  
-**Auth:** Not required  
-**Description:** Create a new user account
-
-### Request Body:
-```json
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "phone": "08012345678",
-  "password": "password123",
-  "role": "youth"
-}
-```
-*Role options: "youth", "business", "admin"*
-
-### Success Response (201):
-```json
-{
-  "success": true,
-  "message": "Account created successfully. Please login to continue.",
-  "data": {
-    "id": 1,
-    "name": "John Doe",
-    "email": "john@example.com",
-    "phone": "08012345678",
-    "role": "youth",
-    "isActive": true,
-    "createdAt": "2026-03-17T12:00:52.000Z"
-  }
-}
-```
-
-### Error Response (409):
-```json
-{
-  "message": "User with this email already exists",
-  "error": "Conflict",
-  "statusCode": 409
-}
-```
+Get your token by logging in at `/auth/login`.
 
 ---
 
-## **2. Login**
-**Endpoint:** `POST /auth/login`  
-**Auth:** Not required  
-**Description:** Login and receive JWT token
+# 📌 COMPLETE ENDPOINTS LIST (60+ ENDPOINTS)
 
-### Request Body:
+---
+
+## 1. AUTH ENDPOINTS (4)
+
+### POST /auth/login
+Login with email and password to get JWT token.
+
+**Request:**
 ```json
 {
   "email": "john@example.com",
@@ -77,498 +48,70 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 }
 ```
 
-### Success Response (200):
+**Response:**
 ```json
 {
   "success": true,
   "message": "Login successful",
   "data": {
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "access_token": "eyJhbGciOiJIUzI1NiIs...",
     "user": {
-      "id": 1,
+      "id": 6,
       "name": "John Doe",
       "email": "john@example.com",
       "phone": "08012345678",
       "role": "youth",
       "isActive": true,
-      "createdAt": "2026-03-17T12:00:52.000Z"
+      "createdAt": "2026-03-17T12:58:48.000Z"
     }
   }
 }
 ```
 
-### Error Response (401):
-```json
-{
-  "message": "Invalid email or password",
-  "error": "Unauthorized",
-  "statusCode": 401
-}
-```
+### GET /auth/profile
+Get current user's full profile with all related data.
+
+**Headers:** `Authorization: Bearer YOUR_TOKEN`
+
+**Response:** Returns user info, stats, skills, jobs, and applications.
+
+### POST /auth/refresh
+Get a new access token using current token.
+
+### POST /auth/logout
+Logout (client-side token removal).
 
 ---
 
-## **3. Get My Profile**
-**Endpoint:** `GET /users/profile/me`  
-**Auth:** Required (Bearer token)  
-**Description:** Get current user's full profile with skills, jobs, applications
+## 2. USERS ENDPOINTS (11)
 
-### Headers:
-```
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-```
+### POST /users
+Register a new user.
 
-### Success Response (200) - Youth:
+**Request:**
 ```json
 {
-  "success": true,
-  "message": "User profile retrieved successfully",
-  "data": {
-    "user": {
-      "id": 1,
-      "name": "John Doe",
-      "email": "john@example.com",
-      "phone": "08012345678",
-      "role": "youth",
-      "isActive": true,
-      "createdAt": "2026-03-17T12:00:52.000Z"
-    },
-    "stats": {
-      "totalSkills": 2,
-      "totalJobsPosted": 0,
-      "totalApplications": 3,
-      "pendingApplications": 2,
-      "acceptedApplications": 1
-    },
-    "skills": [
-      {
-        "id": 1,
-        "skillName": "Plumber",
-        "experienceYears": 3,
-        "location": "Ilorin South",
-        "portfolioUrl": null,
-        "createdAt": "2026-03-17T13:00:00.000Z"
-      }
-    ],
-    "applications": [
-      {
-        "id": 1,
-        "jobId": 5,
-        "jobTitle": "Need Plumber",
-        "businessName": "ABC Construction",
-        "status": "pending",
-        "appliedAt": "2026-03-17T15:00:00.000Z"
-      }
-    ]
-  }
-}
-```
-
----
-
-# 🛠️ **SKILLS ENDPOINTS**
-
-## **4. Create Skill Profile**
-**Endpoint:** `POST /skills`  
-**Auth:** Required (Bearer token)  
-**Description:** Add a skill to your profile (Youth only)
-
-### Headers:
-```
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-Content-Type: application/json
-```
-
-### Request Body:
-```json
-{
-  "userId": 5,
-  "skillName": "Plumber",
-  "experienceYears": 3,
-  "location": "Ilorin South"
-}
-```
-*Note: All fields are required. userId must be a number.*
-
-### Success Response (201):
-```json
-{
-  "id": 10,
-  "userId": 5,
-  "skillName": "Plumber",
-  "experienceYears": 3,
-  "location": "Ilorin South",
-  "portfolioUrl": null,
-  "createdAt": "2026-03-17T16:30:00.000Z"
-}
-```
-
-### Common Errors:
-
-**400 Bad Request - Validation Failed:**
-```json
-{
-  "message": [
-    "userId must be a number conforming to the specified constraints",
-    "skillName must be a string",
-    "experienceYears must be a number conforming to the specified constraints",
-    "location must be a string"
-  ],
-  "error": "Bad Request",
-  "statusCode": 400
-}
-```
-
-**Solution:** Ensure all fields are sent as correct types:
-- `userId`: number (not string)
-- `skillName`: string
-- `experienceYears`: number (not string)
-- `location`: string
-
-**404 Not Found:**
-```json
-{
-  "message": "User with ID 99 not found",
-  "error": "Not Found",
-  "statusCode": 404
-}
-```
-
-**400 Bad Request - Duplicate:**
-```json
-{
-  "message": "You already have this skill registered",
-  "error": "Bad Request",
-  "statusCode": 400
-}
-```
-
----
-
-## **5. Get All Skills**
-**Endpoint:** `GET /skills`  
-**Auth:** Required (Bearer token)  
-**Description:** Get list of all skill profiles
-
-### Success Response (200):
-```json
-[
-  {
-    "id": 1,
-    "userId": 5,
-    "skillName": "Plumber",
-    "experienceYears": 3,
-    "location": "Ilorin South",
-    "portfolioUrl": null,
-    "createdAt": "2026-03-17T13:00:00.000Z",
-    "user": {
-      "id": 5,
-      "name": "John Doe",
-      "email": "john@example.com"
-    }
-  }
-]
-```
-
----
-
-## **6. Get Skills by User ID**
-**Endpoint:** `GET /skills/user/{userId}`  
-**Auth:** Required (Bearer token)  
-**Example:** `GET /skills/user/5`
-
-### Success Response (200):
-```json
-[
-  {
-    "id": 1,
-    "userId": 5,
-    "skillName": "Plumber",
-    "experienceYears": 3,
-    "location": "Ilorin South",
-    "createdAt": "2026-03-17T13:00:00.000Z"
-  }
-]
-```
-
----
-
-## **7. Get Skills by Skill Name**
-**Endpoint:** `GET /skills/skill/{skillName}`  
-**Auth:** Required (Bearer token)  
-**Example:** `GET /skills/skill/Plumber`
-
-### Success Response (200):
-```json
-[
-  {
-    "id": 1,
-    "userId": 5,
-    "skillName": "Plumber",
-    "experienceYears": 3,
-    "location": "Ilorin South",
-    "user": {
-      "id": 5,
-      "name": "John Doe",
-      "phone": "08012345678"
-    }
-  }
-]
-```
-
----
-
-## **8. Update Skill**
-**Endpoint:** `PATCH /skills/{id}`  
-**Auth:** Required (Bearer token)  
-**Example:** `PATCH /skills/1`
-
-### Request Body:
-```json
-{
-  "experienceYears": 4,
-  "location": "Ilorin East"
-}
-```
-
-### Success Response (200):
-```json
-{
-  "id": 1,
-  "userId": 5,
-  "skillName": "Plumber",
-  "experienceYears": 4,
-  "location": "Ilorin East",
-  "createdAt": "2026-03-17T13:00:00.000Z"
-}
-```
-
----
-
-## **9. Delete Skill**
-**Endpoint:** `DELETE /skills/{id}`  
-**Auth:** Required (Bearer token)  
-**Example:** `DELETE /skills/1`
-
-### Success Response (200):
-```json
-{
-  "message": "Skill profile with ID 1 deleted successfully"
-}
-```
-
----
-
-# 💼 **JOBS ENDPOINTS**
-
-## **10. Post a Job**
-**Endpoint:** `POST /jobs`  
-**Auth:** Required (Bearer token)  
-**Description:** Create a new job posting (Business only)
-
-### Request Body:
-```json
-{
-  "userId": 2,
-  "title": "Need Plumber for Bathroom",
-  "description": "Looking for experienced plumber to fix bathroom pipes",
-  "skillRequired": "Plumber",
-  "location": "Ilorin South",
-  "salary": "₦50,000",
-  "contactPhone": "08012345678"
-}
-```
-
-### Success Response (201):
-```json
-{
-  "id": 5,
-  "userId": 2,
-  "title": "Need Plumber for Bathroom",
-  "description": "Looking for experienced plumber to fix bathroom pipes",
-  "skillRequired": "Plumber",
-  "location": "Ilorin South",
-  "salary": "₦50,000",
-  "contactPhone": "08012345678",
-  "status": "open",
-  "createdAt": "2026-03-17T17:00:00.000Z"
-}
-```
-
----
-
-## **11. Get All Jobs**
-**Endpoint:** `GET /jobs`  
-**Auth:** Not required  
-**Description:** Get list of all jobs
-
-### Success Response (200):
-```json
-[
-  {
-    "id": 5,
-    "title": "Need Plumber for Bathroom",
-    "description": "Looking for experienced plumber",
-    "skillRequired": "Plumber",
-    "location": "Ilorin South",
-    "salary": "₦50,000",
-    "status": "open",
-    "createdAt": "2026-03-17T17:00:00.000Z",
-    "user": {
-      "id": 2,
-      "name": "ABC Construction",
-      "phone": "08012345678"
-    }
-  }
-]
-```
-
----
-
-## **12. Get Open Jobs**
-**Endpoint:** `GET /jobs/open`  
-**Auth:** Not required  
-**Description:** Get only jobs with status "open"
-
----
-
-## **13. Get Jobs by Skill**
-**Endpoint:** `GET /jobs/skill/{skillName}`  
-**Example:** `GET /jobs/skill/Plumber`
-
----
-
-## **14. Apply for Job**
-**Endpoint:** `POST /jobs/{jobId}/apply`  
-**Auth:** Required (Bearer token)  
-**Description:** Apply for a job (Youth only)  
-**Example:** `POST /jobs/5/apply`
-
-### Request Body:
-```json
-{
-  "userId": 1
-}
-```
-*With optional message:*
-```json
-{
-  "userId": 1,
-  "message": "I have 5 years of plumbing experience"
-}
-```
-
----
-
-## **15. Get Job Applications**
-**Endpoint:** `GET /jobs/{jobId}/applications`  
-**Auth:** Required (Bearer token)  
-**Description:** View applications for your job (Business owner only)
-
----
-
-## **16. Update Application Status**
-**Endpoint:** `PATCH /jobs/applications/{applicationId}/status`  
-**Auth:** Required (Bearer token)  
-**Description:** Accept or reject applicant
-
-### Request Body:
-```json
-{
-  "status": "accepted"
-}
-```
-*Status options: "pending", "accepted", "rejected"*
-
----
-
-# 🏢 **BUSINESSES ENDPOINTS**
-
-## **17. Register Business**
-**Endpoint:** `POST /businesses`  
-**Auth:** Required (Bearer token)  
-**Description:** Register a business in the directory
-
-### Request Body:
-```json
-{
-  "userId": 2,
-  "businessName": "ABC Construction",
-  "category": "Construction",
-  "location": "Ilorin South",
+  "name": "John Doe",
+  "email": "john@example.com",
   "phone": "08012345678",
-  "description": "We build houses and do renovations"
+  "password": "password123",
+  "role": "youth"  // Options: "youth", "business", "admin"
 }
 ```
 
----
+### GET /users/profile/me
+Get complete profile with skills, jobs, and applications.
 
-## **18. Get All Businesses**
-**Endpoint:** `GET /businesses`  
-**Auth:** Not required
+### GET /users
+Get all users (Admin only).
 
----
+### GET /users/statistics
+Get user statistics (Admin only).
 
-## **19. Get Business by Category**
-**Endpoint:** `GET /businesses/category/{category}`  
-**Example:** `GET /businesses/category/Construction`
-
----
-
-# 📋 **PROGRAMS ENDPOINTS**
-
-## **20. Create Government Program**
-**Endpoint:** `POST /programs`  
-**Auth:** Required (Admin only)  
-**Description:** Create a new government program
-
-### Request Body:
-```json
-{
-  "title": "Youth ICT Training 2026",
-  "description": "Free 3-month ICT training for youth",
-  "deadline": "2026-04-30",
-  "benefits": "Certificate, Laptop, Startup Grant",
-  "eligibility": "18-35 years, Ilorin South resident"
-}
-```
-
----
-
-## **21. Get All Programs**
-**Endpoint:** `GET /programs`  
-**Auth:** Not required
-
----
-
-## **22. Apply for Program**
-**Endpoint:** `POST /programs/{programId}/apply`  
-**Auth:** Required (Bearer token)  
-**Example:** `POST /programs/3/apply`
-
-### Request Body:
-```json
-{
-  "userId": 1
-}
-```
-
----
-
-# 📊 **ADMIN ENDPOINTS**
-
-## **23. Get All Users (Admin Only)**
-**Endpoint:** `GET /users`  
-**Auth:** Required (Admin token)
-
-## **24. Get User Statistics (Admin Only)**
-**Endpoint:** `GET /users/statistics`
-
-### Success Response:
+**Response:**
 ```json
 {
   "success": true,
-  "message": "User statistics retrieved successfully",
   "data": {
     "total": 150,
     "byRole": {
@@ -582,66 +125,402 @@ Content-Type: application/json
 }
 ```
 
-## **25. Activate/Deactivate User (Admin Only)**
-**Endpoint:** `PATCH /users/{id}/activate`  
-**Endpoint:** `PATCH /users/{id}/deactivate`
+### GET /users/role/:role
+Get users by role (e.g., `/users/role/youth`).
+
+### GET /users/:id
+Get specific user by ID.
+
+### GET /users/:id/profile
+Get any user's profile (Admin only).
+
+### PATCH /users/:id
+Update user information.
+
+**Request:**
+```json
+{
+  "name": "John Updated",
+  "phone": "09087654321"
+}
+```
+
+### DELETE /users/:id
+Delete user (Admin only).
+
+### PATCH /users/:id/activate
+Activate user account (Admin only).
+
+### PATCH /users/:id/deactivate
+Deactivate user account (Admin only).
 
 ---
 
-# ⚠️ **COMMON ERROR CODES**
+## 3. SKILLS ENDPOINTS (9)
 
-| Code | Description | Solution |
-|------|-------------|----------|
-| 400 | Bad Request | Check request body format and required fields |
-| 401 | Unauthorized | Missing or invalid token |
-| 403 | Forbidden | You don't have permission for this action |
-| 404 | Not Found | Resource doesn't exist |
-| 409 | Conflict | Resource already exists (e.g., duplicate email) |
-| 500 | Internal Server | Contact backend team |
+### POST /skills
+Add a skill to youth profile.
+
+**Request:**
+```json
+{
+  "userId": 6,
+  "skillName": "Plumber",
+  "experienceYears": 3,
+  "location": "Ilorin South"
+}
+```
+
+### GET /skills
+Get all skill profiles.
+
+### GET /skills/user/:userId
+Get skills for a specific user (e.g., `/skills/user/6`).
+
+### GET /skills/skill/:skillName
+Search skills by name (e.g., `/skills/skill/Plumber`).
+
+### GET /skills/location/:location
+Search skills by location (e.g., `/skills/location/Ilorin South`).
+
+### GET /skills/statistics
+Get skill statistics.
+
+**Response:**
+```json
+{
+  "totalSkills": 45,
+  "uniqueSkills": 12,
+  "topLocations": [...]
+}
+```
+
+### GET /skills/top/:limit
+Get most common skills (e.g., `/skills/top/10`).
+
+### PATCH /skills/:id
+Update a skill.
+
+**Request:**
+```json
+{
+  "experienceYears": 4,
+  "location": "Ilorin East"
+}
+```
+
+### DELETE /skills/:id
+Delete a skill.
 
 ---
 
-# 🔑 **HOW FRONTEND SHOULD HANDLE SKILLS CREATION**
+## 4. JOBS ENDPOINTS (15)
 
-## **React Example:**
-```javascript
-const createSkill = async (userId, skillData) => {
-  try {
-    // IMPORTANT: Ensure numbers are sent as numbers, not strings
-    const response = await fetch('http://localhost:8000/skills', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        userId: Number(userId),        // Convert to number
-        skillName: skillData.skillName,
-        experienceYears: Number(skillData.experienceYears), // Convert to number
-        location: skillData.location
-      })
-    });
+### POST /jobs
+Post a new job (Business only).
 
-    const data = await response.json();
-    
-    if (!response.ok) {
-      // Handle validation errors
-      if (response.status === 400 && Array.isArray(data.message)) {
-        // Show each validation error to user
-        data.message.forEach(error => {
-          console.error('Validation error:', error);
-        });
-      }
-      throw new Error(data.message);
+**Request:**
+```json
+{
+  "userId": 2,
+  "title": "Need Plumber for Bathroom",
+  "description": "Looking for experienced plumber",
+  "skillRequired": "Plumber",
+  "location": "Ilorin South",
+  "salary": "₦50,000",
+  "contactPhone": "08012345678"
+}
+```
+
+### GET /jobs
+Get all jobs.
+
+### GET /jobs/open
+Get only open jobs.
+
+### GET /jobs/:id
+Get specific job by ID.
+
+### GET /jobs/business/:userId
+Get jobs posted by a specific business.
+
+### GET /jobs/skill/:skill
+Search jobs by required skill.
+
+### GET /jobs/location/:location
+Search jobs by location.
+
+### GET /jobs/search?term=keyword
+Search jobs by keyword.
+
+### PATCH /jobs/:id
+Update job details.
+
+### PATCH /jobs/:id/close
+Close a job (stop accepting applications).
+
+### DELETE /jobs/:id
+Delete a job.
+
+### POST /jobs/:id/apply
+Apply for a job (Youth only).
+
+**Request:**
+```json
+{
+  "userId": 6
+}
+// With optional message
+{
+  "userId": 6,
+  "message": "I have 5 years experience"
+}
+```
+
+### GET /jobs/:id/applications
+Get all applications for a specific job.
+
+### GET /jobs/applications/user/:userId
+Get all applications by a specific user.
+
+### PATCH /jobs/applications/:id/status
+Update application status.
+
+**Request:**
+```json
+{
+  "status": "accepted"  // Options: "pending", "accepted", "rejected"
+}
+```
+
+### DELETE /jobs/applications/:id/withdraw?userId=:userId
+Withdraw a job application.
+
+### GET /jobs/statistics
+Get job statistics (Admin only).
+
+### GET /jobs/recent/:limit
+Get recent jobs.
+
+---
+
+## 5. BUSINESSES ENDPOINTS (8)
+
+### POST /businesses
+Register a business.
+
+**Request:**
+```json
+{
+  "userId": 2,
+  "businessName": "ABC Construction",
+  "category": "Construction",
+  "location": "Ilorin South",
+  "phone": "08012345678",
+  "description": "We build houses and do renovations",
+  "image": "https://example.com/logo.jpg"  // Optional
+}
+```
+
+### GET /businesses
+Get all businesses.
+
+### GET /businesses/:id
+Get specific business by ID.
+
+### GET /businesses/category/:category
+Get businesses by category (e.g., `/businesses/category/Construction`).
+
+### GET /businesses/location/:location
+Get businesses by location.
+
+### GET /businesses/user/:userId
+Get business by user ID.
+
+### PATCH /businesses/:id
+Update business information.
+
+**Request:**
+```json
+{
+  "businessName": "ABC Construction Ltd",
+  "phone": "09087654321"
+}
+```
+
+### DELETE /businesses/:id
+Delete a business.
+
+---
+
+## 6. PROGRAMS ENDPOINTS (11)
+
+### POST /programs
+Create a new government program (Admin only).
+
+**Request:**
+```json
+{
+  "title": "Youth ICT Training 2026",
+  "description": "Free 3-month ICT training for youth",
+  "deadline": "2026-04-30",
+  "benefits": "Certificate, Laptop, Startup Grant",
+  "eligibility": "18-35 years, Ilorin South resident"
+}
+```
+
+### GET /programs
+Get all programs.
+
+### GET /programs/open
+Get programs with upcoming deadlines.
+
+### GET /programs/:id
+Get specific program by ID.
+
+### PATCH /programs/:id
+Update program (Admin only).
+
+### DELETE /programs/:id
+Delete program (Admin only).
+
+### POST /programs/:id/apply
+Apply for a program.
+
+**Request:**
+```json
+{
+  "userId": 6,
+  "message": "I really need this training"  // Optional
+}
+```
+
+### GET /programs/:id/applications
+Get all applications for a program (Admin only).
+
+### GET /programs/applications/user/:userId
+Get all program applications by a specific user.
+
+### PATCH /programs/applications/:id/status
+Update program application status (Admin only).
+
+**Request:**
+```json
+{
+  "status": "selected"  // Options: "pending", "selected", "rejected"
+}
+```
+
+### DELETE /programs/applications/:id/withdraw?userId=:userId
+Withdraw a program application.
+
+---
+
+## 7. ADMIN ENDPOINTS (2)
+
+### GET /admin/dashboard
+Get complete platform statistics.
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "users": {
+      "total": 150,
+      "byRole": {...}
+    },
+    "jobs": {
+      "total": 45,
+      "open": 30,
+      "closed": 15
+    },
+    "skills": {
+      "total": 120,
+      "unique": 25
     }
-    
-    return data;
-  } catch (error) {
-    console.error('Failed to create skill:', error);
   }
-};
+}
+```
+
+### GET /admin/recent-activities
+Get recent platform activities.
+
+---
+
+## 📊 Testing Flow
+
+### For Youth Users:
+1. Register: `POST /users` (role: "youth")
+2. Login: `POST /auth/login` → Save token
+3. Add skills: `POST /skills` (add 3-4 skills)
+4. Browse jobs: `GET /jobs/open`
+5. Apply for jobs: `POST /jobs/:id/apply`
+6. Check profile: `GET /users/profile/me`
+
+### For Business Users:
+1. Register: `POST /users` (role: "business")
+2. Login: `POST /auth/login` → Save token
+3. Register business: `POST /businesses`
+4. Post jobs: `POST /jobs`
+5. View applicants: `GET /jobs/:id/applications`
+6. Accept/reject: `PATCH /jobs/applications/:id/status`
+
+### For Admin Users:
+1. Register: `POST /users` (role: "admin")
+2. Login: `POST /auth/login` → Save token
+3. Create programs: `POST /programs`
+4. Manage users: `GET /users`, `PATCH /users/:id/activate`
+5. View statistics: `GET /admin/dashboard`
+
+---
+
+## ⚠️ Common Error Responses
+
+### 400 Bad Request
+```json
+{
+  "message": ["userId must be a number", "skillName must be a string"],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+### 401 Unauthorized
+```json
+{
+  "message": "Unauthorized",
+  "statusCode": 401
+}
+```
+
+### 403 Forbidden
+```json
+{
+  "message": "Only businesses can post jobs",
+  "error": "Forbidden",
+  "statusCode": 403
+}
+```
+
+### 404 Not Found
+```json
+{
+  "message": "User with ID 99 not found",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
+
+### 409 Conflict
+```json
+{
+  "message": "User with this email already exists",
+  "error": "Conflict",
+  "statusCode": 409
+}
+```
 ```
 
 ---
 
-This documentation should help the frontend team understand exactly what to send and what to expect!

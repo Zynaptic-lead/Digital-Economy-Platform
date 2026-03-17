@@ -1,26 +1,26 @@
-import { IsString, IsNumber, IsOptional, Min, Max } from 'class-validator';
+import { IsString, IsInt, IsOptional, Min, Max } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateSkillProfileDto {
-  @ApiProperty({ example: 1, description: 'User ID' })
-  @IsNumber()
+  @ApiProperty({ example: 1 })
+  @IsInt()
   userId: number;
 
-  @ApiProperty({ example: 'Plumber', description: 'Skill name' })
+  @ApiProperty({ example: 'Plumber' })
   @IsString()
   skillName: string;
 
-  @ApiProperty({ example: 3, description: 'Years of experience' })
-  @IsNumber()
+  @ApiProperty({ example: 3 })
+  @IsInt()
   @Min(0)
   @Max(50)
   experienceYears: number;
 
-  @ApiProperty({ example: 'Ilorin South', description: 'Location' })
+  @ApiProperty({ example: 'Ilorin South' })
   @IsString()
   location: string;
 
-  @ApiProperty({ example: 'https://example.com/portfolio', required: false })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   portfolioUrl?: string;
